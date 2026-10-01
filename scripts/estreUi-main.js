@@ -2119,7 +2119,8 @@ const estreUi = {
                 document.addEventListener('scrollend', updateInsets);
             }
             
-            setTimeout(() => $("main#splashRoot").css("z-index", null), 0);
+            // jQuery ignores .css(prop, null) — clear the inline z-index (500, index.html) with "" so the CSS value (300) applies
+            setTimeout(() => $("main#splashRoot").css("z-index", ""), 0);
         }, linkTimeout));
 
         waiters.push(EUX.setOnImagesFullyLoaded(_ => {
