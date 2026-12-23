@@ -3580,7 +3580,15 @@ class EstreUiPage {
                     return null;
                 }
             }
-            get url() { return this.loction?.href; }
+            get url() {
+                try {
+                    return this.location?.href;
+                } catch (ex) {
+                    // Reading href of a cross-origin frame throws a SecurityError
+                    if (window.isLogging) console.error(ex);
+                    return null;
+                }
+            }
 
             $iframe;
             
