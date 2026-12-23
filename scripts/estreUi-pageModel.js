@@ -3657,7 +3657,7 @@ class EstreUiPage {
                     handler.iframe.src = handler.intentData.src;
                 });
                 this.$refresh.click(function (e) {
-                    if (!handler.intent.onClickRefresh?.(handle, handler.iframe, handler.url)) handler.history?.reload();
+                    handler.refreshFrame(handle);
                 });
                 this.$close.click(function (e) {
                     handle.close();
@@ -3668,8 +3668,35 @@ class EstreUiPage {
                 this.intent.onAfterAttach(handle, this.iframe, this.url);
             }
 
+            /**
+             * Runs the refresh callback, then reloads the frame unless the callback handled it.
+             */
+            refreshFrame(handle) {
+                if (!this.intent.onClickRefresh?.(handle, this.iframe, this.url)) this.reloadFrame();
+            }
+
+            /**
+             * Reloads the current document of the frame. A cross-origin document can not be
+             * reloaded in place, so the initial src is opened again; without one, nothing happens.
+             * A same-origin document opened by a form POST is submitted again; use hideRefresh or the
+             * refresh callback to prevent that.
+             */
+            reloadFrame() {
+                try {
+                    this.location?.reload();
+                } catch (ex) {
+                    if (window.isLogging) console.error(ex);
+                    const { src } = this.intentData;
+                    if (src == null || src === "about:blank") return;
+                    // Reattach, since assigning the same src with a #fragment would not load it again
+                    this.iframe.remove();
+                    this.iframe.src = src;
+                    this.$browserArea.append(this.iframe);
+                }
+            }
+
             onReload(handle) {
-                if (this.intentData.hideRefresh || this.intent.onClickRefresh(handle, this.iframe, this.url)) this.history?.reload();
+                if (!this.intentData.hideRefresh) this.refreshFrame(handle);
 
                 return true;
             }
